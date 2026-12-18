@@ -160,6 +160,12 @@ target_compile_options(${PROJECT_NAME} PRIVATE "-D__LIB3MF_EXPORTS")
 set_target_properties(${PROJECT_NAME} PROPERTIES C_VISIBILITY_PRESET hidden)
 set_target_properties(${PROJECT_NAME} PROPERTIES CXX_VISIBILITY_PRESET hidden)
 set_target_properties(${PROJECT_NAME} PROPERTIES VISIBILITY_INLINES_HIDDEN ON)
+# nTop: zlibstatic and zip are static libraries built with default visibility. Without this, lib3mf.so exports all of
+# their symbols (deflate, inflate, zip_open, ...), and a program that links lib3mf.so before its own zlib gets zlib from it.
+# Link options do not apply to a static lib3mf.
+if(UNIX AND NOT APPLE)
+  target_link_options(${PROJECT_NAME} PRIVATE "LINKER:--exclude-libs,ALL")
+endif()
 
 if(NOT USE_INCLUDED_ZLIB)
   target_link_libraries(${PROJECT_NAME} PRIVATE zlibstatic)
